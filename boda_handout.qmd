@@ -1,0 +1,743 @@
+
+---
+title: "Conducting Multiple Linear Regression Analysis Using R"
+
+author:
+  - name: "Keyuri Nilesh Boda"
+    affiliation: "Hochschule Fresenius"
+    email: "keyuriboda404@gmail.com"
+    corresponding: true
+
+course: "Data Analysis for Decision-Making"
+professor: "Prof. Dr. Stephan Huber"
+duedate: "16 December 2026"
+date: "2026-12-16"
+
+bibliography: references.bib
+
+format:
+  apaquarto-pdf:
+    papersize: a4
+    documentmode: stu
+    suppress-title-page: true
+    suppress-title-introduction: true
+    keep-tex: true
+    mainfont: "Times New Roman"
+    fontsize: 12pt
+    geometry:
+      - margin=2.54cm
+    include-in-header:
+      text: |
+        \usepackage{setspace}
+        \usepackage{fancyhdr}
+        \usepackage{xcolor}
+        \usepackage{array}
+        \usepackage{needspace}
+        \usepackage{fvextra}
+
+        \definecolor{rcodegreen}{HTML}{16763B}
+
+        \AtBeginDocument{
+          \setstretch{1.15}
+          \setlength{\parindent}{0pt}
+          \setlength{\parskip}{4pt}
+          \pagestyle{fancy}
+          \fancyhf{}
+          \fancyfoot[R]{\thepage}
+          \renewcommand{\headrulewidth}{0pt}
+          \renewcommand{\footrulewidth}{0pt}
+        }
+
+        \fancypagestyle{plain}{
+          \fancyhf{}
+          \fancyfoot[R]{\thepage}
+          \renewcommand{\headrulewidth}{0pt}
+          \renewcommand{\footrulewidth}{0pt}
+        }
+
+        \newcommand{\handoutheading}[1]{
+          \par\medskip
+          \noindent\makebox[\linewidth][c]{\textbf{#1}}
+          \par\smallskip
+        }
+
+        \DefineVerbatimEnvironment{RCode}{Verbatim}{
+          fontsize=\small,
+          formatcom=\color{rcodegreen},
+          breaklines=true
+        }
+
+  apaquarto-html:
+    embed-resources: true
+    code-copy: true
+    suppress-title-page: true
+    suppress-title-introduction: true
+    include-in-header:
+      text: |
+        
+        <style>
+
+        body {
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          line-height: 1.5 !important;
+          color: black !important;
+          background: white !important;
+        }
+
+        main.content {
+          width: 100% !important;
+          max-width: 21cm !important;
+          margin: 0 auto !important;
+          padding: 2.54cm !important;
+          box-sizing: border-box !important;
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          line-height: 1.5 !important;
+        }
+
+        #title-block-header {
+          display: none !important;
+        }
+
+        h1, h2, h3 {
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          font-weight: bold !important;
+          color: black !important;
+          border: none !important;
+          line-height: 1.5 !important;
+          margin-top: 16px !important;
+          margin-bottom: 8px !important;
+          text-indent: 0 !important;
+        }
+
+        h1, h2 {
+          text-align: center !important;
+        }
+
+        h3 {
+          text-align: left !important;
+        }
+
+        main.content p {
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          line-height: 1.5 !important;
+          text-align: left !important;
+          text-indent: 0 !important;
+          margin-top: 0 !important;
+          margin-bottom: 8px !important;
+          word-spacing: normal !important;
+          letter-spacing: normal !important;
+        }
+
+        ul, ol {
+          margin-top: 5px !important;
+          margin-bottom: 8px !important;
+          padding-left: 25px !important;
+        }
+
+        li {
+          font-size: 12pt !important;
+          line-height: 1.5 !important;
+          margin-bottom: 3px !important;
+          text-align: left !important;
+        }
+
+        table {
+          width: 100% !important;
+          border-collapse: collapse !important;
+          margin: 12px auto !important;
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          line-height: 1.2 !important;
+        }
+
+        table th, table td {
+          border: 1px solid black !important;
+          padding: 5px !important;
+          vertical-align: middle !important;
+        }
+
+        table th {
+          background: #f2f2f2 !important;
+          text-align: center !important;
+          font-weight: bold !important;
+        }
+
+        table td {
+          text-align: center !important;
+        }
+
+        caption, .table-caption {
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          color: black !important;
+          text-align: left !important;
+          margin-bottom: 6px !important;
+        }
+
+        pre, pre code, div.sourceCode {
+          font-family: "Courier New", monospace !important;
+          font-size: 10pt !important;
+          color: #16763b !important;
+          background: white !important;
+          line-height: 1.2 !important;
+          white-space: pre-wrap !important;
+          overflow-wrap: anywhere !important;
+          border: none !important;
+          margin-top: 5px !important;
+          margin-bottom: 5px !important;
+        }
+
+        pre code span {
+          color: #16763b !important;
+        }
+
+        .custom-title {
+          text-align: center;
+          padding-top: 65px;
+          padding-bottom: 50px;
+        }
+
+        main.content .custom-title p {
+          text-align: center !important;
+          text-indent: 0 !important;
+        }
+
+        .main-title {
+          font-size: 22pt;
+          font-weight: bold;
+          line-height: 1.25;
+          margin-bottom: 30px;
+        }
+
+        .author-note {
+          margin-top: 100px;
+          text-align: center;
+        }
+
+        main.content .author-note p {
+          text-align: center !important;
+          text-indent: 0 !important;
+        }
+
+        .handout-heading {
+          text-align: center !important;
+          font-weight: bold !important;
+          text-indent: 0 !important;
+          margin-top: 12px !important;
+          margin-bottom: 8px !important;
+        }
+
+        .affidavit {
+          margin-top: 30px;
+          text-align: left;
+        }
+
+        .affidavit p {
+          text-align: left !important;
+          text-indent: 0 !important;
+        }
+
+        .csl-entry {
+          font-family: "Times New Roman", serif !important;
+          font-size: 12pt !important;
+          line-height: 1.5 !important;
+          text-align: left !important;
+          margin-bottom: 10px !important;
+        }
+
+        a, .citation a {
+          color: black !important;
+        }
+
+        img {
+          max-width: 100% !important;
+          height: auto !important;
+        }
+
+        .math.display {
+          text-align: center !important;
+          margin: 12px 0 !important;
+        }
+
+        @media screen and (max-width: 800px) {
+          main.content {
+            padding: 24px !important;
+          }
+        }
+
+        @page {
+          size: A4;
+          margin: 2.54cm;
+        }
+
+        @media print {
+
+          main.content {
+            width: 100% !important;
+            max-width: none !important;
+            padding: 0 !important;
+          }
+
+          .custom-title {
+            break-after: page;
+          }
+
+          .new-page {
+            break-before: page;
+          }
+
+          table, pre {
+            break-inside: avoid;
+          }
+
+          h1, h2, h3, .handout-heading {
+            break-after: avoid;
+          }
+
+        }
+
+        </style>
+
+
+editor: source
+
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{center}
+
+\vspace*{4cm}
+
+{\LARGE\bfseries
+Conducting Multiple Linear\\
+Regression Analysis Using R\par}
+
+\vspace{0.4cm}
+
+{\normalsize
+Keyuri Nilesh Boda\\
+Hochschule Fresenius\\
+Data Analysis for Decision-Making\\
+Prof. Dr. Stephan Huber\\
+16.12.2026\\
+Matriculation Number: 401186333\par
+}
+\vspace{4cm}
+
+\textbf{Author Note}
+
+\end{center}
+
+\begin{center}
+Correspondence concerning this handout should be addressed to Keyuri Boda, Hochschule Fresenius, Email: keyuriboda404@gmail.com.
+
+\vspace{1cm}
+\end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+```
+
+:::
+
+::: {.content-visible when-format="html"}
+
+```{=html}
+<div style="font-family: 'Times New Roman', serif; text-align: center; padding-top: 4cm; min-height: 24cm;">
+
+  <div style="font-size: 20pt; font-weight: bold; line-height: 1.2; margin-bottom: 0.4cm;">
+    Conducting Multiple Linear<br>
+    Regression Analysis Using R
+  </div>
+
+  <div style="font-size: 12pt; line-height: 1.4;">
+    Keyuri Nilesh Boda<br>
+    Hochschule Fresenius<br>
+    Data Analysis for Decision-Making<br>
+    Prof. Dr. Stephan Huber<br>
+    16.12.2026<br>
+    Matriculation Number: 401186333
+  </div>
+
+  <div style="margin-top: 4cm; font-size: 12pt; text-align: center;">
+
+    <div style="font-weight: bold; margin-bottom: 0.4cm;">
+      Author Note
+    </div>
+
+    <div style="line-height: 1.5; text-align: center; text-indent: 0;">
+      Correspondence concerning this handout should be addressed to Keyuri Boda, Hochschule Fresenius, Email: keyuriboda404@gmail.com.
+    </div>
+
+  </div>
+
+</div>
+```
+
+:::
+
+**Abstract**
+
+Multiple linear regression is a statistical method used to examine the relationship between one dependent variable and several independent variables. This handout explains the basic concepts, assumptions and practical implementation of multiple linear regression using R. A simulated dataset of ABC Fashion Company containing 50 monthly observations is used to analyse the relationship between advertising expenditure, product price, customer visits and sales revenue. The results indicate that advertising expenditure and customer visits are statistically significant positive predictors of sales, while product price is not statistically significant at the 5% level. The regression model explains approximately 90.62% of the variation in sales. This example demonstrates how regression analysis can support business forecasting and data-driven decision-making.
+
+**Keywords:** multiple linear regression, R programming, sales prediction, statistical analysis, decision-making
+
+## Introduction
+
+Regression analysis is a statistical technique used to understand relationships between variables and predict outcomes. Simple linear regression uses one independent variable, whereas multiple linear regression includes two or more independent variables to explain a dependent variable [@james2021].
+
+In business, multiple linear regression helps managers understand how different factors are associated with sales, costs and customer behaviour. R provides statistical functions that make it possible to develop regression models, interpret results and generate predictions [@r2026].
+
+## Multiple Linear Regression Model
+
+The general equation of multiple linear regression is:
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \cdots + \beta_kX_k + \varepsilon
+$$
+
+Where $Y$ represents the dependent variable, $X$ represents the independent variables, $\beta_0$ is the intercept, $\beta_1$ to $\beta_k$ are the regression coefficients, and $\varepsilon$ represents the error term.
+
+Each regression coefficient estimates the expected change in the dependent variable for a one-unit increase in its corresponding independent variable, holding all other predictors constant [@field2012].
+
+{{< pagebreak >}}
+
+## Assumptions of Multiple Linear Regression
+
+Multiple linear regression relies on several assumptions to ensure reliable statistical interpretation [@field2012].
+
+- **Linearity:** The expected outcome has a linear relationship with the predictors.
+- **Independence:** The errors are independent of one another.
+- **Homoscedasticity:** The errors have constant variance.
+- **Normality:** The errors are approximately normally distributed for statistical inference.
+- **No perfect multicollinearity:** Independent variables should not be perfectly linearly related.
+- **Zero conditional mean:** The expected error is zero given the predictors.
+
+## Practical Business Example: ABC Fashion Company
+
+ABC Fashion Company is a fictional business that wants to understand how advertising expenditure, product price and customer visits are related to monthly sales revenue. The simulated dataset contains 50 monthly observations and five variables.
+
+::: {.content-visible when-format="html"}
+
+**Table 1**
+
+*First Six Observations of the ABC Fashion Dataset*
+
+| Month | Advertising (€) | Price (€) | Visits | Sales (€) |
+|:---|---:|---:|---:|---:|
+| Jan 2022 | 2,000 | 45 | 800 | 42,000 |
+| Feb 2022 | 2,500 | 42 | 950 | 46,500 |
+| Mar 2022 | 2,200 | 48 | 850 | 43,800 |
+| Apr 2022 | 3,200 | 40 | 1,100 | 51,000 |
+| May 2022 | 2,800 | 43 | 1,050 | 49,500 |
+| Jun 2022 | 3,500 | 41 | 1,200 | 53,200 |
+
+*Note.* Simulated data created for educational purposes.
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{samepage}
+
+\noindent\textbf{Table 1}
+
+\noindent\textit{First Six Observations of the ABC Fashion Dataset}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+
+\begin{tabular}{|l|r|r|r|r|}
+\hline
+\textbf{Month} &
+\textbf{Advertising (€)} &
+\textbf{Price (€)} &
+\textbf{Visits} &
+\textbf{Sales (€)}\\
+\hline
+Jan 2022 & 2,000 & 45 & 800 & 42,000\\
+\hline
+Feb 2022 & 2,500 & 42 & 950 & 46,500\\
+\hline
+Mar 2022 & 2,200 & 48 & 850 & 43,800\\
+\hline
+Apr 2022 & 3,200 & 40 & 1,100 & 51,000\\
+\hline
+May 2022 & 2,800 & 43 & 1,050 & 49,500\\
+\hline
+Jun 2022 & 3,500 & 41 & 1,200 & 53,200\\
+\hline
+\end{tabular}
+
+\end{center}
+
+\noindent\textit{Note.} Simulated data created for educational purposes.
+
+\end{samepage}
+```
+
+:::
+
+Sales revenue is the dependent variable, while advertising expenditure, product price and customer visits are the independent variables.
+
+## Implementation in R
+
+R provides the `lm()` function to estimate linear regression models using ordinary least squares, which minimises the sum of squared residuals [@james2021].
+
+{{< pagebreak >}}
+
+**Step 1: Import and explore the dataset**
+
+::: {.content-visible when-format="html"}
+
+```{r}
+#| eval: false
+ABC_Fashion <- read.csv("ABC_Fashion_50.csv")
+head(ABC_Fashion)
+dim(ABC_Fashion)
+summary(ABC_Fashion)
+```
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{RCode}
+ABC_Fashion <- read.csv("ABC_Fashion_50.csv")
+head(ABC_Fashion)
+dim(ABC_Fashion)
+summary(ABC_Fashion)
+\end{RCode}
+```
+
+:::
+
+**Step 2: Create and examine the regression model**
+
+::: {.content-visible when-format="html"}
+
+```{r}
+#| eval: false
+model <- lm(Sales ~ Advertising + Price + Visits,
+            data = ABC_Fashion)
+summary(model)
+```
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{RCode}
+model <- lm(Sales ~ Advertising + Price + Visits,
+            data = ABC_Fashion)
+summary(model)
+\end{RCode}
+```
+
+:::
+
+The `summary()` function provides regression coefficients, standard errors, p-values and measures of model fit, including R-squared and adjusted R-squared.
+
+```{r}
+#| include: false
+ABC_Fashion <- read.csv("ABC_Fashion_50.csv")
+model <- lm(Sales ~ Advertising + Price + Visits,
+            data = ABC_Fashion)
+```
+
+## Interpretation of Regression Results
+
+The regression results show how each independent variable is associated with sales revenue while holding the other variables constant.
+
+::: {.content-visible when-format="html"}
+
+**Table 2**
+
+*Multiple Linear Regression Results*
+
+| Variable | Coefficient | p-value | Significant |
+|:---|---:|---:|:---:|
+| Intercept | 13,121.55 | < .001 | Yes |
+| Advertising | 2.18 | < .001 | Yes |
+| Product Price | -47.35 | .420 | No |
+| Customer Visits | 28.41 | < .001 | Yes |
+
+*Note.* Statistical significance is evaluated at the 5% level.
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{samepage}
+
+\noindent\textbf{Table 2}
+
+\noindent\textit{Multiple Linear Regression Results}
+
+\begin{center}
+
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+
+\begin{tabular}{|l|r|r|c|}
+\hline
+\textbf{Variable} &
+\textbf{Coefficient} &
+\textbf{p-value} &
+\textbf{Significant}\\
+\hline
+Intercept & 13,121.55 & $<.001$ & Yes\\
+\hline
+Advertising & 2.18 & $<.001$ & Yes\\
+\hline
+Product Price & -47.35 & .420 & No\\
+\hline
+Customer Visits & 28.41 & $<.001$ & Yes\\
+\hline
+\end{tabular}
+
+\end{center}
+
+\noindent\textit{Note.} Statistical significance is evaluated at the 5\% level.
+
+\end{samepage}
+```
+
+:::
+
+Advertising expenditure and customer visits have statistically significant positive relationships with sales. An additional euro spent on advertising is associated with an estimated increase of €2.18 in sales, while one additional customer visit is associated with an estimated increase of €28.41, holding other predictors constant. Product price is not statistically significant.
+
+The R-squared value of 0.9062 indicates that the model explains 90.62% of the observed variation in sales. The adjusted R-squared is approximately 0.9000.
+
+{{< pagebreak >}}
+
+## Prediction Using R
+
+The model can estimate sales for new predictor values using the `predict()` function.
+
+::: {.content-visible when-format="html"}
+
+```{r}
+#| eval: false
+new_data <- data.frame(Advertising = 4000,
+                       Price = 42, Visits = 1300)
+predict(model, newdata = new_data)
+```
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{RCode}
+new_data <- data.frame(Advertising = 4000,
+                       Price = 42, Visits = 1300)
+predict(model, newdata = new_data)
+\end{RCode}
+```
+
+:::
+
+The predicted sales revenue is approximately €56,789.22.
+
+## Model Diagnostics
+
+Diagnostic plots help evaluate regression assumptions and identify potential problems.
+
+::: {.content-visible when-format="html"}
+
+```{r}
+#| eval: false
+par(mfrow = c(2, 2))
+plot(model)
+par(mfrow = c(1, 1))
+```
+
+:::
+
+::: {.content-visible when-format="pdf"}
+
+```{=latex}
+\begin{RCode}
+par(mfrow = c(2, 2))
+plot(model)
+par(mfrow = c(1, 1))
+\end{RCode}
+```
+
+:::
+
+These plots help assess linearity, normality, constant error variance and influential observations. Additional checks are needed to evaluate multicollinearity and residual independence.
+
+## Business Applications and Limitations
+
+Multiple linear regression supports sales forecasting, marketing budget planning and business decision-making. However, regression does not establish causation, and prediction accuracy depends on data quality and model assumptions. As this example uses simulated data, its findings cannot be directly generalised to real businesses.
+
+## Conclusion
+
+Multiple linear regression is a useful statistical method for analysing relationships between multiple variables. R simplifies model estimation, interpretation and prediction. The ABC Fashion example demonstrates how regression analysis can support informed business decisions.
+
+## Practical Exercise
+
+Using the ABC Fashion dataset and the fitted regression model:
+
+1. Predict sales when advertising expenditure is €3,800, product price is €44 and customer visits are 1,250.
+2. Identify the statistically significant predictors at the 5% significance level.
+3. Interpret the R-squared value.
+
+{{< pagebreak >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< pagebreak >}}
+
+::: {.affidavit}
+
+## Affidavit
+
+I hereby affirm that this submitted paper was authored unaided and solely by me. Additionally, no other sources than those in the reference list were used. Parts of this paper, including tables and figures, that have been taken either verbatim or analogously from other works have in each case been properly cited with regard to their origin and authorship. This paper either in parts or in its entirety, be it in the same or similar form, has not been submitted to any other examination board and has not been published. I acknowledge that the university may use plagiarism detection software to check my thesis. I agree to cooperate with any investigation of suspected plagiarism and to provide any additional information or evidence requested by the university.
+
+**Checklist:**
+
+- [x] My handout contains 3–5 pages of text (The front page, the affidavit, and the reference list do not count).
+- [x] My submission contains the Quarto file of the handout.
+- [x] My submission contains the Quarto file of the presentation.
+- [x] My submission contains the HTML file of the handout.
+- [x] My submission contains the HTML file of the presentation.
+- [x] My submission contains the PDF file of the handout.
+- [x] My submission contains the PDF file of the presentation.
+- [x] The title page of my presentation and handout contain personal details (name, email, matriculation number).
+- [x] My handout contains a bibliography, created using BibTeX with an APA citation style.
+- [x] Either the handout or the presentation contains R code that verifies my expertise in coding.
+- [x] The Affidavit is filled out correctly.
+- [x] The PDF and HTML files of the presentation and the handout are published on GitHub Pages.
+- [x] I submitted a pull request to the repository https://github.com/hubchev/make_a_pull_request, where I added my GitHub username and the repository related to this submission to the file https://github.com/hubchev/make_a_pull_request/dadm_ws26.md.
+
+**Name:** Keyuri Nilesh Boda
+
+**Date:** 16.12.2026
+
+**Place:** Hochschule Fresenius, Cologne
+
+:::

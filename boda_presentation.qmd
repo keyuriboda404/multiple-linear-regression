@@ -1,0 +1,1257 @@
+---
+pagetitle: "Conducting Multiple Linear Regression Analysis Using R"
+bibliography: references.bib
+csl: https://www.zotero.org/styles/apa
+
+format:
+  revealjs:
+    theme: simple
+    width: 1280
+    height: 720
+    slide-number: true
+    embed-resources: true
+    code-copy: true
+    code-overflow: wrap
+    slide-level: 2
+    center: false
+    margin: 0.045
+    include-in-header:
+      text: |
+        <style>
+        :root {
+          --r-main-font-size: 30px;
+          --r-main-font: Arial, sans-serif;
+          --r-heading-font: Arial, sans-serif;
+          --r-main-color: #263648;
+          --r-heading-color: #172b45;
+          --r-background-color: #ffffff;
+        }
+
+        .reveal {
+          font-family: Arial, sans-serif;
+          font-size: 30px;
+          color: #263648;
+          background: white;
+        }
+
+        .reveal .slides section {
+          text-align: left;
+          line-height: 1.3;
+        }
+
+        .reveal h1 {
+          font-size: 54px;
+          color: #172b45;
+          text-transform: none;
+        }
+
+        .reveal h2 {
+          font-size: 42px;
+          font-weight: 700;
+          color: #172b45;
+          text-transform: none;
+          border-bottom: 4px solid #172b45;
+          padding-bottom: 15px;
+          margin-bottom: 22px;
+        }
+
+        .reveal h3 {
+          font-size: 31px;
+          color: #172b45;
+          text-transform: none;
+          margin: 12px 0;
+        }
+
+        .reveal p {
+          margin: 9px 0;
+        }
+
+        .reveal li {
+          margin-bottom: 12px;
+        }
+
+        /* CUSTOM TITLE PAGE */
+
+        .reveal section.cover {
+          text-align: center;
+        }
+
+        .reveal section.cover h2 {
+          display: none;
+        }
+
+        .cover-university {
+          font-size: 35px;
+          font-weight: bold;
+          letter-spacing: 3px;
+          color: #172b45;
+          margin-top: 30px;
+        }
+
+        .cover-course {
+          font-size: 29px;
+          margin-top: 18px;
+        }
+
+        .cover-title {
+          font-size: 54px;
+          font-weight: bold;
+          line-height: 1.2;
+          color: #172b45;
+          margin: 45px 0 35px;
+        }
+
+        .cover-name {
+          font-size: 36px;
+          font-weight: bold;
+          color: #172b45;
+        }
+
+        .cover-details {
+          font-size: 26px;
+          line-height: 1.5;
+        }
+
+        .cover-footer {
+          font-size: 27px;
+          margin-top: 40px;
+          line-height: 1.5;
+        }
+
+        /* OVERVIEW */
+
+        .agenda-row {
+          display: flex;
+          align-items: center;
+          gap: 25px;
+          margin: 15px 0;
+          font-size: 31px;
+        }
+
+        .agenda-number {
+          color: #172b45;
+          font-weight: bold;
+          width: 65px;
+          flex-shrink: 0;
+        }
+
+        /* PANELS */
+
+        .panel {
+          background: #eaf0f5;
+          padding: 18px 22px;
+          margin: 15px 0;
+          box-shadow: 0 3px 4px #00000020;
+        }
+
+        .panel-title {
+          color: #172b45;
+          font-weight: bold;
+          font-size: 30px;
+        }
+
+        .summary-bar {
+          background: #eaf0f5;
+          color: #172b45;
+          font-weight: bold;
+          padding: 15px 20px;
+          margin-top: 18px;
+          box-shadow: 0 2px 3px #00000020;
+        }
+
+        .metric {
+          background: #eaf0f5;
+          padding: 18px;
+          text-align: center;
+          font-size: 32px;
+          font-weight: bold;
+          color: #172b45;
+          box-shadow: 0 3px 4px #00000020;
+        }
+
+        .prediction-value {
+          font-size: 48px;
+          font-weight: bold;
+          color: #172b45;
+          margin-top: 15px;
+        }
+
+        /* NUMBERED R STEPS */
+
+        .step-heading {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          font-size: 29px;
+          font-weight: bold;
+          color: #172b45;
+          margin: 10px 0 5px;
+        }
+
+        .step-number {
+          display: inline-flex;
+          justify-content: center;
+          align-items: center;
+          background: #172b45;
+          color: white;
+          width: 50px;
+          height: 42px;
+          font-size: 25px;
+          flex-shrink: 0;
+        }
+
+        .step-description {
+          font-size: 23px;
+          margin: 4px 0 12px 65px;
+        }
+
+        /* R CODE */
+
+        .reveal pre {
+          width: 100%;
+          font-size: 24px;
+          margin: 8px 0;
+          background: #eaf0f5;
+          box-shadow: 0 2px 3px #00000020;
+        }
+
+        .reveal pre code {
+          font-size: 24px;
+          line-height: 1.3;
+          padding: 12px;
+          background: #eaf0f5;
+        }
+
+        /* TABLES */
+
+        .reveal table {
+          width: 100%;
+          font-size: 25px;
+          border-collapse: collapse;
+          margin: 12px auto;
+        }
+
+        .reveal table th {
+          background: #172b45;
+          color: white;
+          padding: 8px;
+          border: 1px solid white;
+        }
+
+        .reveal table td {
+          padding: 7px;
+          border-bottom: 1px solid #d5dde5;
+        }
+
+        .reveal table tr:nth-child(even) {
+          background: #eaf0f5;
+        }
+
+        /* EQUATIONS */
+
+        .equation-box {
+          background: #eaf0f5;
+          text-align: center;
+          padding: 10px 15px;
+          margin: 10px 0;
+          box-shadow: 0 2px 3px #00000020;
+        }
+
+        /* SOURCE NOTES */
+
+        .source-note {
+          font-size: 18px;
+          color: #64748b;
+          margin-top: 15px;
+        }
+
+        /* CONCLUSION */
+
+        .check-row {
+          display: flex;
+          gap: 18px;
+          align-items: flex-start;
+          margin: 24px 0;
+          font-size: 30px;
+        }
+
+        .check-mark {
+          color: #172b45;
+          font-size: 33px;
+          font-weight: bold;
+        }
+
+        /* ACADEMIC REFERENCES */
+
+        .reveal #refs {
+          font-size: 30px !important;
+          line-height: 1.5 !important;
+          margin-top: 30px;
+        }
+
+        .reveal #refs .csl-entry {
+          font-size: 30px !important;
+          line-height: 1.5 !important;
+          margin-bottom: 30px !important;
+        }
+
+        .reveal #academic-references a {
+          color: #245a92;
+          overflow-wrap: anywhere;
+        }
+
+        /* COMPACT SLIDES */
+
+        .reveal section.compact {
+          font-size: 26px;
+        }
+
+        .reveal section.compact h3 {
+          font-size: 29px;
+        }
+
+        .reveal section.compact p {
+          margin: 6px 0;
+        }
+
+        .reveal section.compact li {
+          margin-bottom: 9px;
+        }
+
+        .reveal section.compact table {
+          font-size: 23px;
+        }
+
+        .reveal section.compact pre code {
+          font-size: 22px;
+          padding: 8px;
+        }
+
+        .reveal section.compact .panel {
+          padding: 12px 16px;
+          margin: 10px 0;
+        }
+
+        .reveal section.compact .summary-bar {
+          font-size: 25px;
+          padding: 12px;
+        }
+
+        .reveal section.compact .source-note {
+          font-size: 17px;
+        }
+
+        .reveal .slide-number {
+          font-size: 19px;
+          color: #172b45;
+          background: transparent;
+        }
+                /* FIX SLIDE OVERFLOW */
+
+        .reveal section.compact {
+          font-size: 24px;
+          line-height: 1.2;
+        }
+
+        .reveal section.compact h2 {
+          font-size: 38px;
+          padding-bottom: 8px;
+          margin-bottom: 12px;
+        }
+
+        .reveal section.compact h3 {
+          font-size: 27px;
+          margin: 6px 0;
+        }
+
+        .reveal section.compact p {
+          margin: 5px 0;
+        }
+
+        .reveal section.compact table {
+          font-size: 22px;
+          margin: 6px auto;
+        }
+
+        .reveal section.compact table th,
+        .reveal section.compact table td {
+          padding: 4px 7px;
+        }
+
+        .reveal .equation-box {
+          padding: 5px 12px;
+          margin: 5px 0;
+        }
+
+        .reveal .equation-box mjx-container[display="true"] {
+          margin: 0.4em 0 !important;
+        }
+
+        .reveal section.compact .source-note {
+          font-size: 16px;
+          margin-top: 6px;
+        }
+
+        .reveal .step-heading {
+          margin: 5px 0;
+          font-size: 26px;
+        }
+
+        .reveal .step-description {
+          font-size: 21px;
+          margin: 3px 0 6px 65px;
+        }
+
+        .reveal section.compact pre {
+          margin: 4px 0;
+        }
+                /* FIX R PROGRAMMING SLIDE SPACING */
+
+        .reveal .step-heading {
+          font-size: 24px;
+          margin: 4px 0;
+          gap: 10px;
+        }
+
+        .reveal .step-number {
+          width: 40px;
+          height: 32px;
+          font-size: 21px;
+        }
+
+        .reveal .step-description {
+          font-size: 20px;
+          margin: 3px 0 5px 50px;
+        }
+
+        .reveal section.compact pre {
+          margin: 3px 0 !important;
+        }
+
+        .reveal section.compact pre code {
+          font-size: 20px;
+          padding: 5px 8px;
+          line-height: 1.15;
+        }
+
+        .reveal section.compact div.sourceCode {
+          margin: 4px 0 !important;
+        }
+
+        .reveal section.compact .summary-bar {
+          font-size: 22px;
+          padding: 8px 12px;
+          margin-top: 8px;
+        }
+
+        </style>
+
+editor: source
+engine: knitr
+
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Title {.cover}
+
+<div class="cover-university">
+HOCHSCHULE FRESENIUS
+</div>
+
+<div class="cover-course">
+Data Analysis for Decision-Making
+</div>
+
+<div class="cover-title">
+Conducting Multiple Linear<br>
+Regression Analysis Using R
+</div>
+
+<div class="cover-name">
+Keyuri Boda
+</div>
+
+<div class="cover-details">
+Matriculation number: 401186333<br>
+Email: keyuriboda404@gmail.com
+</div>
+
+<div class="cover-footer">
+Prof. Dr. Stephan Huber<br>
+Winter Semester 2026 | 16 December 2026
+</div>
+
+## Overview
+
+<div class="agenda-row">
+<span class="agenda-number">01</span>
+Introduction to Regression Analysis
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">02</span>
+Simple vs. Multiple Linear Regression
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">03</span>
+Multiple Linear Regression Model
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">04</span>
+Assumptions of Multiple Linear Regression
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">05</span>
+Practical Example and Implementation in R
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">06</span>
+Interpretation of Results and Prediction
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">07</span>
+Model Diagnostics and Business Applications
+</div>
+
+<div class="agenda-row">
+<span class="agenda-number">08</span>
+Conclusion and Practical Exercise
+</div>
+
+## Introduction
+
+### What is regression analysis?
+
+Regression analysis is a statistical technique used to understand the relationship between a dependent variable and one or more independent variables.
+
+### Why is regression analysis important?
+
+- Identifies relationships between variables.
+- Estimates the contribution of different factors.
+- Helps predict future outcomes.
+- Supports business decision-making.
+
+### Example
+
+A company wants to predict sales based on advertising expenditure, product price and customer visits.
+
+:::::::: {.source-note}
+Source: @james2021.
+::::::::
+
+## Simple vs. Multiple Linear Regression {.compact}
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+### Simple Linear Regression
+
+Uses one independent variable to explain or predict a dependent variable.
+
+```{=html}
+<svg viewBox="0 0 500 235" width="100%">
+  <rect x="125" y="15" width="250" height="65" rx="8"
+        fill="#eaf0f5" stroke="#94a3b8"/>
+  <text x="250" y="55" text-anchor="middle"
+        font-size="24" fill="#172b45">Advertising (X)</text>
+  <line x1="250" y1="80" x2="250" y2="155"
+        stroke="#64748b" stroke-width="3"/>
+  <polygon points="242,145 258,145 250,158"
+           fill="#64748b"/>
+  <rect x="125" y="158" width="250" height="65" rx="8"
+        fill="#eaf0f5" stroke="#94a3b8"/>
+  <text x="250" y="198" text-anchor="middle"
+        font-size="24" fill="#172b45">Sales (Y)</text>
+</svg>
+```
+
+$$
+Y = \beta_0 + \beta_1 X + \varepsilon
+$$
+
+::::::
+
+:::::: {.column width="48%"}
+
+### Multiple Linear Regression
+
+Uses two or more independent variables to explain or predict a dependent variable.
+
+```{=html}
+<svg viewBox="0 0 500 235" width="100%">
+  <rect x="5" y="15" width="155" height="65" rx="7"
+        fill="#eaf0f5" stroke="#94a3b8"/>
+  <rect x="173" y="15" width="155" height="65" rx="7"
+        fill="#eaf0f5" stroke="#94a3b8"/>
+  <rect x="340" y="15" width="155" height="65" rx="7"
+        fill="#eaf0f5" stroke="#94a3b8"/>
+
+  <text x="82" y="42" text-anchor="middle"
+        font-size="20" fill="#172b45">Advertising</text>
+  <text x="82" y="65" text-anchor="middle"
+        font-size="20" fill="#172b45">(X₁)</text>
+
+  <text x="250" y="55" text-anchor="middle"
+        font-size="20" fill="#172b45">Price (X₂)</text>
+
+  <text x="417" y="55" text-anchor="middle"
+        font-size="20" fill="#172b45">Visits (X₃)</text>
+
+  <line x1="82" y1="80" x2="250" y2="158"
+        stroke="#64748b" stroke-width="3"/>
+  <line x1="250" y1="80" x2="250" y2="158"
+        stroke="#64748b" stroke-width="3"/>
+  <line x1="417" y1="80" x2="250" y2="158"
+        stroke="#64748b" stroke-width="3"/>
+
+  <rect x="125" y="158" width="250" height="65" rx="8"
+        fill="#eaf0f5" stroke="#94a3b8"/>
+
+  <text x="250" y="198" text-anchor="middle"
+        font-size="24" fill="#172b45">Sales (Y)</text>
+</svg>
+```
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \beta_3X_3 + \varepsilon
+$$
+
+::::::
+
+::::::::
+
+:::::::: {.summary-bar}
+Key difference: The number of independent variables used in the model.
+::::::::
+
+:::::::: {.source-note}
+Source: @james2021.
+::::::::
+
+## Multiple Linear Regression Model {.compact}
+
+:::::::: {.equation-box}
+
+**General equation**
+
+$$
+Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + \cdots + \beta_kX_k + \varepsilon
+$$
+
+::::::::
+
+| Symbol | Meaning |
+|---|---|
+| $Y$ | Dependent variable (outcome) |
+| $X_1, X_2, \ldots, X_k$ | Independent variables (predictors) |
+| $\beta_0$ | Intercept: expected outcome when predictors are zero |
+| $\beta_1, \beta_2, \ldots, \beta_k$ | Regression coefficients |
+| $\varepsilon$ | Error term: unexplained variation |
+
+:::::::: {.equation-box}
+
+**Business example**
+
+$$
+\text{Sales} = \beta_0 + \beta_1\text{Advertising} + \beta_2\text{Price} + \beta_3\text{Visits} + \varepsilon
+$$
+
+::::::::
+
+Each coefficient estimates the change in expected sales for a one-unit increase in its predictor, holding the other predictors constant.
+
+:::::::: {.source-note}
+Source: @james2021.
+::::::::
+
+## Assumptions of Multiple Linear Regression {.compact}
+
+**1. Linearity**
+
+The expected outcome has a linear relationship with the predictors.
+
+**2. Independence**
+
+Errors should be independent of each other.
+
+**3. Normality of errors**
+
+Errors should be approximately normally distributed for statistical inference.
+
+**4. Homoscedasticity**
+
+Errors should have constant variance.
+
+**5. No severe multicollinearity**
+
+Predictors should not be excessively correlated.
+
+**6. Zero conditional mean**
+
+Expected errors should be zero for any given combination of predictors.
+
+:::::::: {.summary-bar}
+Why important? Reliable estimates, statistical tests and interpretation.
+::::::::
+
+:::::::: {.source-note}
+Source: [@field2012; @james2021].
+::::::::
+
+## Practical Business Example {.compact}
+
+### ABC Fashion Company – Sales Analysis
+
+**Research question:** How are advertising expenditure, product price and customer visits related to sales revenue?
+
+**Simulated dataset:** 50 monthly observations (first six shown).
+
+```{r}
+#| echo: false
+
+ABC_Fashion <- read.csv("ABC_Fashion_50.csv")
+
+display_data <- head(ABC_Fashion)
+
+display_data$Advertising <- format(
+  display_data$Advertising,
+  big.mark = ","
+)
+
+display_data$Visits <- format(
+  display_data$Visits,
+  big.mark = ","
+)
+
+display_data$Sales <- format(
+  display_data$Sales,
+  big.mark = ","
+)
+
+knitr::kable(
+  display_data,
+  col.names = c(
+    "Month",
+    "Advertising (€)",
+    "Price (€)",
+    "Visits",
+    "Sales (€)"
+  ),
+  align = c("l", "c", "c", "c", "c")
+)
+```
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+**Dependent variable (Y)**
+
+Sales revenue
+
+::::::
+
+:::::: {.column width="48%"}
+
+**Independent variables (X)**
+
+Advertising, Price and Visits
+
+::::::
+
+::::::::
+
+:::::::: {.source-note}
+Source: Fictional data created for educational purposes; not actual company records.
+::::::::
+
+## Importing and Exploring the Dataset in R {.compact}
+
+<div class="step-heading">
+<span class="step-number">01</span>
+Import the dataset
+</div>
+
+```{r}
+ABC_Fashion <- read.csv("ABC_Fashion_50.csv")
+```
+
+<div class="step-description">
+Imports the CSV file from the presentation folder.
+</div>
+
+<div class="step-heading">
+<span class="step-number">02</span>
+Display the first six rows
+</div>
+
+```{r}
+#| eval: false
+head(ABC_Fashion)
+```
+
+<div class="step-description">
+Shows the first six monthly observations.
+</div>
+
+<div class="step-heading">
+<span class="step-number">03</span>
+Check the dataset size
+</div>
+
+```{r}
+#| eval: false
+dim(ABC_Fashion)
+```
+
+<div class="step-description">
+Output: [1] 50 5
+</div>
+
+<div class="step-heading">
+<span class="step-number">04</span>
+Explore descriptive statistics
+</div>
+
+```{r}
+#| eval: false
+summary(ABC_Fashion)
+```
+
+<div class="step-description">
+Displays mean, median, quartiles, minimum and maximum for numeric variables.
+</div>
+
+:::::::: {.summary-bar}
+50 observations | 5 variables | 3 predictors
+::::::::
+
+## Conducting Multiple Linear Regression in R {.compact}
+
+**Objective:** Estimate the relationship between sales and three predictors.
+
+<div class="step-heading">
+<span class="step-number">05</span>
+Create the regression model
+</div>
+
+```{r}
+model <- lm(
+  Sales ~ Advertising + Price + Visits,
+  data = ABC_Fashion
+)
+```
+
+<div class="step-description">
+Fits the model using Ordinary Least Squares (OLS).
+</div>
+
+<div class="step-heading">
+<span class="step-number">06</span>
+Display regression results
+</div>
+
+```{r}
+#| eval: false
+summary(model)
+```
+
+<div class="step-description">
+Displays coefficients, p-values and R-squared.
+</div>
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+**Dependent variable (Y)**
+
+Sales revenue
+
+::::::
+
+:::::: {.column width="48%"}
+
+**Independent variables (X)**
+
+Advertising, Price and Visits
+
+::::::
+
+::::::::
+
+:::::::: {.summary-bar}
+50 observations | 3 predictors | 1 regression model
+::::::::
+
+:::::::: {.source-note}
+Source: @r2026.
+::::::::
+
+## Interpretation of Regression Results {.compact}
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+**07 — Examine coefficients**
+
+```{r}
+#| eval: false
+coef(summary(model))
+```
+
+::::::
+
+:::::: {.column width="48%"}
+
+**08 — Check model fit**
+
+```{r}
+#| eval: false
+summary(model)$r.squared
+summary(model)$adj.r.squared
+```
+
+::::::
+
+::::::::
+
+```{r}
+#| echo: false
+
+results <- coef(summary(model))
+
+results_table <- data.frame(
+  Variable = rownames(results),
+  Coefficient = formatC(
+    results[, 1],
+    format = "f",
+    digits = 2,
+    big.mark = ","
+  ),
+  P_value = format.pval(
+    results[, 4],
+    digits = 4,
+    eps = 0.000001
+  ),
+  Significant = ifelse(
+    results[, 4] < 0.05,
+    "Yes",
+    "No"
+  )
+)
+
+knitr::kable(
+  results_table,
+  col.names = c(
+    "Variable",
+    "Coefficient",
+    "P-value",
+    "Significant?"
+  ),
+  row.names = FALSE
+)
+```
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+:::: {.metric}
+`r sprintf("%.2f", summary(model)$r.squared * 100)`% | R-squared
+::::
+
+::::::
+
+:::::: {.column width="48%"}
+
+:::: {.metric}
+`r sprintf("%.2f", summary(model)$adj.r.squared * 100)`% | Adjusted R²
+::::
+
+::::::
+
+::::::::
+
+**Key finding:** Advertising and visits are statistically significant positive predictors of sales. Price is not statistically significant.
+
+:::::::: {.source-note}
+Significance level: 5% | Source: Simulated ABC Fashion dataset, R output.
+::::::::
+
+## Predicting Future Sales in R {#prediction-slide .compact}
+
+**Objective:** Estimate monthly sales for a new business scenario.
+
+:::::::: {.columns}
+
+:::::: {.column width="55%"}
+
+### 09 — Enter new predictor values
+
+```{r}
+new_data <- data.frame(
+  Advertising = 4000,
+  Price = 42,
+  Visits = 1300
+)
+```
+
+### 10 — Predict sales revenue
+
+```{r}
+#| output: false
+predict(model, newdata = new_data)
+```
+
+::::::
+
+:::::: {.column width="42%"}
+
+:::: {.panel}
+
+**Business scenario**
+
+Advertising: €4,000
+
+Product price: €42
+
+Customer visits: 1,300
+
+**Predicted sales**
+
+:: {.prediction-value}
+€`r formatC(as.numeric(predict(model, newdata = new_data)), format = "f", digits = 2, big.mark = ",")`
+::
+
+::::
+
+::::::
+
+::::::::
+
+Prediction is an estimate, not guaranteed revenue.
+
+## Model Diagnostics {.compact}
+
+**Objective:** Check assumptions and identify potential model problems.
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+**11 — Prepare plot layout**
+
+```{r}
+#| eval: false
+par(mfrow = c(2, 2))
+```
+
+::::::
+
+:::::: {.column width="48%"}
+
+**12 — Generate diagnostic plots**
+
+```{r}
+#| eval: false
+plot(model)
+```
+
+::::::
+
+::::::::
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+:::: {.panel}
+**Residuals vs Fitted**
+
+Look for random scatter without a clear curve.
+::::
+
+:::: {.panel}
+**Scale-Location**
+
+Look for approximately constant spread.
+::::
+
+::::::
+
+:::::: {.column width="48%"}
+
+:::: {.panel}
+**Normal Q-Q**
+
+Look for points close to the diagonal line.
+::::
+
+:::: {.panel}
+**Residuals vs Leverage**
+
+Check potentially influential observations.
+::::
+
+::::::
+
+::::::::
+
+:::::::: {.source-note}
+Run the commands in RStudio and open the Plots tab. Independence and multicollinearity require additional checks.
+::::::::
+
+## Business Applications and Limitations {.compact}
+
+:::::::: {.columns}
+
+:::::: {.column width="48%"}
+
+### Business Applications
+
+**Sales forecasting**
+
+Predict future sales revenue.
+
+**Marketing strategy**
+
+Support advertising budget decisions.
+
+**Pricing strategy**
+
+Assess the relationship between price and sales.
+
+**Decision-making**
+
+Use statistical evidence to inform decisions.
+
+::::::
+
+:::::: {.column width="48%"}
+
+### Limitations
+
+**Data quality**
+
+Poor data can produce unreliable results.
+
+**Model assumptions**
+
+Violations can affect statistical conclusions.
+
+**Correlation vs. causation**
+
+Regression alone does not establish causality.
+
+**Prediction uncertainty**
+
+Predictions are estimates, not guarantees.
+
+::::::
+
+::::::::
+
+:::::::: {.summary-bar}
+Regression supports informed decisions but does not replace business judgement.
+::::::::
+
+:::::::: {.source-note}
+Source: @james2021.
+::::::::
+
+## Conclusion
+
+<div class="check-row">
+<span class="check-mark">✓</span>
+<span>Multiple linear regression examines the relationship between one outcome and multiple predictors.</span>
+</div>
+
+<div class="check-row">
+<span class="check-mark">✓</span>
+<span>R provides functions for building, interpreting and evaluating regression models.</span>
+</div>
+
+<div class="check-row">
+<span class="check-mark">✓</span>
+<span>Regression helps identify relevant predictors and estimate future outcomes.</span>
+</div>
+
+<div class="check-row">
+<span class="check-mark">✓</span>
+<span>Checking model assumptions is essential for reliable interpretation.</span>
+</div>
+
+<div class="check-row">
+<span class="check-mark">✓</span>
+<span>Multiple linear regression supports data-driven business decision-making.</span>
+</div>
+
+:::::::: {.summary-bar}
+From Data to Analysis — From Analysis to Better Decisions
+::::::::
+
+## Academic References
+
+:::::::: {#refs}
+::::::::
+
+:::::::: {.source-note}
+Data note: ABC Fashion dataset — 50 simulated monthly observations.
+::::::::
+
+## Practical Exercise Using R {#exercise-slide .compact}
+
+**ABC Fashion Company | 50 simulated monthly observations**
+
+:::::::: {.columns}
+
+:::::: {.column width="58%"}
+
+### Your tasks
+
+1. Import ABC_Fashion_50.csv.
+
+2. Identify the dependent and independent variables.
+
+3. Fit a regression model using `lm()`.
+
+4. Interpret the output using `summary()`.
+
+5. Predict sales using `predict()`.
+
+::::::
+
+:::::: {.column width="39%"}
+
+:::: {.panel}
+
+**New predictor values**
+
+| Variable | Value |
+|---|---:|
+| Advertising | €3,800 |
+| Product price | €44 |
+| Customer visits | 1,250 |
+
+::::
+
+::::::
+
+::::::::
+
+:::::::: {.summary-bar}
+Which predictors are significant at the 5% level?
+
+What is the predicted sales revenue?
+::::::::
